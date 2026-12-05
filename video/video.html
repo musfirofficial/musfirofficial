@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, initial-scale=1.0" />
+    <title>Musfir Thahir — AI Product Motion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #eceae6;
+        color: #161616;
+        font-family:
+          "Geist",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #viewport {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #eceae6;
+      }
+
+      /* Subtle technical dot grid on canvas */
+      #grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(
+          rgba(22, 22, 22, 0.14) 1px,
+          transparent 1px
+        );
+        background-size: 32px 32px;
+        pointer-events: none;
+      }
+
+      #camera {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        transform-origin: center center;
+      }
+
+      #stage-center {
+        position: absolute;
+        left: 960px;
+        top: 540px;
+        transform: translate(-50%, -50%);
+      }
+
+      /* THE SINGLE MORPHING ELEMENT */
+      #morph-shape {
+        position: relative;
+        overflow: hidden;
+        border: 1.5px solid #161616;
+        background: #161616;
+        color: #faf9f8;
+        box-shadow: 0 24px 60px rgba(22, 22, 22, 0.08);
+      }
+
+      .layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      /* State 1: Prompt Pill */
+      .state-1 {
+        gap: 12px;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+
+      /* State 2: Context Loader */
+      .state-2 {
+        padding: 0 22px;
+        justify-content: flex-start;
+        gap: 14px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #161616;
+        position: relative;
+      }
+      .loader-bar-track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: rgba(22, 22, 22, 0.12);
+      }
+      .loader-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: #161616;
+      }
+
+      /* State 3: Check */
+      .state-3 svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      /* State 4: Command Palette */
+      .state-4 {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 20px 24px;
+        color: #161616;
+        gap: 14px;
+      }
+      .cmd-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.65;
+      }
+      .cmd-input-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1.5px solid #161616;
+        padding-bottom: 12px;
+        font-size: 18px;
+        font-weight: 500;
+      }
+      .caret {
+        display: inline-block;
+        width: 1.5px;
+        height: 20px;
+        background: #161616;
+      }
+      .cmd-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .cmd-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        border: 1px solid transparent;
+      }
+      .cmd-item.active {
+        background: #161616;
+        color: #faf9f8;
+      }
+
+      /* State 5: Volume / Depth Slider */
+      .state-5 {
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 28px;
+        gap: 12px;
+        color: #161616;
+      }
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .slider-track {
+        position: relative;
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(22, 22, 22, 0.14);
+        overflow: visible;
+      }
+      .slider-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px;
+        background: #161616;
+      }
+      .slider-thumb {
+        position: absolute;
+        top: 50%;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #faf9f8;
+        border: 2.5px solid #161616;
+        transform: translate(-50%, -50%);
+      }
+
+      /* State 6: Toggle */
+      .state-6 {
+        padding: 0 10px 0 24px;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .toggle-label {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .toggle-well {
+        position: relative;
+        width: 84px;
+        height: 48px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+      .liquid-knob {
+        position: absolute;
+        top: 4px;
+        height: 40px;
+        border-radius: 999px;
+      }
+
+      /* State 7: Liquid Tabs */
+      .state-7 {
+        padding: 7px;
+        justify-content: flex-start;
+        position: relative;
+        color: #161616;
+      }
+      .tab-indicator {
+        position: absolute;
+        top: 7px;
+        bottom: 7px;
+        border-radius: 11px;
+        background: #161616;
+        z-index: 0;
+      }
+      .tab-buttons {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        height: 100%;
+        align-items: center;
+      }
+      .tab-btn {
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      /* State 8: Chart + Tooltip */
+      .state-8 {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: space-between;
+        padding: 22px 26px;
+        color: #161616;
+        position: relative;
+      }
+      .chart-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .chart-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .chart-metric {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .chart-svg-wrap {
+        position: relative;
+        width: 100%;
+        height: 210px;
+      }
+      .chart-tooltip {
+        position: absolute;
+        background: #161616;
+        color: #faf9f8;
+        padding: 7px 11px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        pointer-events: none;
+        transform: translate(-50%, -125%);
+      }
+
+      /* State 9: Toast */
+      .state-9 {
+        gap: 10px;
+        padding: 0 22px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #faf9f8;
+        white-space: nowrap;
+      }
+
+      /* Cursor */
+      #cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+        z-index: 50;
+        transform: translate(-4px, -2px);
+      }
+      .click-ring {
+        position: absolute;
+        left: 4px;
+        top: 2px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #161616;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="grid-bg"></div>
+
+      <div id="camera">
+        <div id="stage-center">
+          <div id="morph-shape">
+            <!-- 1: Prompt Pill -->
+            <div class="layer state-1" id="layer-1">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M8 1L9.9 6.1L15 8L9.9 9.9L8 15L6.1 9.9L1 8L6.1 6.1L8 1Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>Build with AI</span>
+            </div>
+
+            <!-- 2: Context Loader -->
+            <div class="layer state-2" id="layer-2">
+              <svg
+                id="spinner-svg"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+              >
+                <circle
+                  cx="10"
+                  cy="10"
+                  r="7.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-dasharray="34 48"
+                />
+              </svg>
+              <span>Synthesizing product flow...</span>
+              <div class="loader-bar-track">
+                <div class="loader-bar-fill" id="loader-bar"></div>
+              </div>
+            </div>
+
+            <!-- 3: Verification Check -->
+            <div class="layer state-3" id="layer-3">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path
+                  id="check-path"
+                  d="M6 14.5L11.5 20L22 8.5"
+                  stroke="#FAF9F8"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-dasharray="30"
+                  stroke-dashoffset="30"
+                />
+              </svg>
+            </div>
+
+            <!-- 4: Command Palette -->
+            <div class="layer state-4" id="layer-4">
+              <div class="cmd-meta">
+                <span>MUSFIR THAHIR // AI WORKSPACE</span>
+                <span>⌘K</span>
+              </div>
+              <div class="cmd-input-row">
+                <span style="opacity: 0.5">›</span>
+                <span id="cmd-typed"></span>
+                <span class="caret" id="cmd-caret"></span>
+              </div>
+              <div class="cmd-list">
+                <div class="cmd-item" id="cmd-row-0">
+                  <span>Generate architecture spec</span>
+                  <span style="opacity: 0.55; font-size: 12px">AI Spec</span>
+                </div>
+                <div class="cmd-item" id="cmd-row-1">
+                  <span>Ship AI prototype</span>
+                  <span style="opacity: 0.75; font-size: 12px">↵</span>
+                </div>
+                <div class="cmd-item" id="cmd-row-2">
+                  <span>Run evaluation suite</span>
+                  <span style="opacity: 0.55; font-size: 12px">Eval</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5: Slider with Over-stretch -->
+            <div class="layer state-5" id="layer-5">
+              <div class="slider-head">
+                <span>AI Reasoning Depth</span>
+                <span id="slider-val">80%</span>
+              </div>
+              <div class="slider-track">
+                <div class="slider-fill" id="slider-fill"></div>
+                <div class="slider-thumb" id="slider-thumb"></div>
+              </div>
+            </div>
+
+            <!-- 6: Toggle with Asymmetric Springs -->
+            <div class="layer state-6" id="layer-6">
+              <span class="toggle-label" id="toggle-text">Auto-Refine</span>
+              <div class="toggle-well" id="toggle-well">
+                <div class="liquid-knob" id="liquid-knob"></div>
+              </div>
+            </div>
+
+            <!-- 7: Liquid Tabs -->
+            <div class="layer state-7" id="layer-7">
+              <div class="tab-indicator" id="tab-indicator"></div>
+              <div class="tab-buttons">
+                <div class="tab-btn" id="tab-0">Prompt</div>
+                <div class="tab-btn" id="tab-1">Iterate</div>
+                <div class="tab-btn" id="tab-2">Ship</div>
+              </div>
+            </div>
+
+            <!-- 8: Chart + Hover Tooltip -->
+            <div class="layer state-8" id="layer-8">
+              <div class="chart-top">
+                <span class="chart-title">End-Product Velocity</span>
+                <span class="chart-metric">+94%</span>
+              </div>
+              <div class="chart-svg-wrap">
+                <svg
+                  id="chart-svg"
+                  width="528"
+                  height="210"
+                  viewBox="0 0 528 210"
+                  fill="none"
+                >
+                  <line
+                    x1="16"
+                    y1="182"
+                    x2="512"
+                    y2="182"
+                    stroke="#161616"
+                    stroke-opacity="0.16"
+                    stroke-width="1"
+                  />
+                  <line
+                    x1="16"
+                    y1="115"
+                    x2="512"
+                    y2="115"
+                    stroke="#161616"
+                    stroke-opacity="0.10"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"
+                  />
+                  <line
+                    x1="16"
+                    y1="48"
+                    x2="512"
+                    y2="48"
+                    stroke="#161616"
+                    stroke-opacity="0.10"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"
+                  />
+                  <path
+                    id="chart-line"
+                    d="M 28 164 C 120 158, 175 128, 245 104 C 315 80, 365 92, 425 56 C 455 38, 480 30, 500 26"
+                    stroke="#161616"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="620"
+                    stroke-dashoffset="620"
+                  />
+                  <circle
+                    id="chart-node"
+                    cx="425"
+                    cy="56"
+                    r="6"
+                    fill="#FAF9F8"
+                    stroke="#161616"
+                    stroke-width="2.5"
+                    opacity="0"
+                  />
+                </svg>
+                <div
+                  class="chart-tooltip"
+                  id="chart-tooltip"
+                  style="left: 425px; top: 56px; opacity: 0"
+                >
+                  0.4s latency · Verified
+                </div>
+              </div>
+            </div>
+
+            <!-- 9: Toast -->
+            <div class="layer state-9" id="layer-9">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M3 8.5L6.5 12L13 4.5"
+                  stroke="#FAF9F8"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Shipped by Musfir Thahir</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cursor & Click Ripple -->
+      <div class="click-ring" id="click-ring"></div>
+      <svg id="cursor" viewBox="0 0 28 28" fill="none">
+        <path
+          d="M5 3L22 14.5L13.8 16.5L10.2 24.5L5 3Z"
+          fill="#161616"
+          stroke="#FAF9F8"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+
+    <script>
+      const WHITE = "#FAF9F8";
+      const BLACK = "#161616";
+      const DURATION = 20.0;
+
+      // Closed-form underdamped/critically-damped step response from 0 -> 1 at t >= t0
+      function springStep(t, t0, omega = 14, zeta = 0.86) {
+        if (t <= t0) return 0;
+        const dt = t - t0;
+        if (zeta < 1) {
+          const wd = omega * Math.sqrt(1 - zeta * zeta);
+          const env = Math.exp(-zeta * omega * dt);
+          return (
+            1 -
+            env *
+              (Math.cos(wd * dt) + ((zeta * omega) / wd) * Math.sin(wd * dt))
+          );
+        }
+        const env = Math.exp(-omega * dt);
+        return 1 - env * (1 + omega * dt);
+      }
+
+      // Sum of step springs for piecewise target changes
+      function piecewiseSpring(
+        t,
+        keyframes,
+        defaultOmega = 14,
+        defaultZeta = 0.86,
+      ) {
+        let val = keyframes[0].value;
+        for (let i = 1; i < keyframes.length; i++) {
+          const prev = keyframes[i - 1];
+          const curr = keyframes[i];
+          const omega = curr.omega ?? defaultOmega;
+          const zeta = curr.zeta ?? defaultZeta;
+          const s = springStep(t, curr.t, omega, zeta);
+          val += (curr.value - prev.value) * s;
+        }
+        return val;
+      }
+
+      function clamp01(x) {
+        return Math.max(0, Math.min(1, x));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const u = clamp01((x - edge0) / (edge1 - edge0));
+        return u * u * (3 - 2 * u);
+      }
+
+      function lerp(a, b, u) {
+        return a + (b - a) * u;
+      }
+
+      // Layer cross-fade with short blur + subtle scale
+      function setLayerVisibility(
+        el,
+        t,
+        start,
+        end,
+        fadeInDur = 0.16,
+        fadeOutDur = 0.14,
+      ) {
+        let alpha = 0;
+        if (t >= start && t <= end) {
+          const inA = smoothstep(start, start + fadeInDur, t);
+          const outA = 1 - smoothstep(end - fadeOutDur, end, t);
+          alpha = Math.min(inA, outA);
+        }
+        const blur = (1 - alpha) * 4.5;
+        const scale = lerp(0.965, 1.0, alpha);
+        el.style.opacity = alpha.toFixed(4);
+        el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
+        el.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+
+      // Exact start state at t = 0 for seamless looping
+      const START_STATE = {
+        w: 248,
+        h: 60,
+        r: 30,
+        bgIsBlack: true,
+        camScale: 1.18,
+        camX: 0,
+        camY: 0,
+        curX: 1460,
+        curY: 740,
+        ripple: 0,
+      };
+
+      function seek(t) {
+        const tc = Math.max(0, Math.min(DURATION, t));
+
+        // Shape dimensions & radius across 10 states (20s / 40 beats @ 120 BPM)
+        const wRaw = piecewiseSpring(tc, [
+          { t: 0.0, value: 248 },
+          { t: 1.2, value: 60, omega: 16, zeta: 0.9 }, // collapse to spinner
+          { t: 2.0, value: 330, omega: 13, zeta: 0.85 }, // loader pill
+          { t: 3.5, value: 68, omega: 16, zeta: 0.82 }, // check circle
+          { t: 5.0, value: 580, omega: 13, zeta: 0.85 }, // command palette K
+          { t: 7.5, value: 450, omega: 14, zeta: 0.86 }, // slider base
+          { t: 8.75, value: 482, omega: 12, zeta: 0.72 }, // drag past max -> stretch
+          { t: 9.25, value: 450, omega: 15, zeta: 0.82 }, // snap back
+          { t: 10.0, value: 280, omega: 14, zeta: 0.86 }, // toggle switch
+          { t: 12.0, value: 468, omega: 14, zeta: 0.86 }, // segmented tabs
+          { t: 14.5, value: 580, omega: 13, zeta: 0.85 }, // chart card
+          { t: 17.5, value: 370, omega: 14, zeta: 0.86 }, // toast pill
+          { t: 19.0, value: 248, omega: 13, zeta: 0.88 }, // back to prompt pill
+        ]);
+
+        const hRaw = piecewiseSpring(tc, [
+          { t: 0.0, value: 60 },
+          { t: 1.2, value: 60 },
+          { t: 2.0, value: 60 },
+          { t: 3.5, value: 68, omega: 16, zeta: 0.82 },
+          { t: 5.0, value: 316, omega: 13, zeta: 0.85 },
+          { t: 7.5, value: 92, omega: 14, zeta: 0.86 },
+          { t: 10.0, value: 72, omega: 14, zeta: 0.86 },
+          { t: 12.0, value: 64, omega: 14, zeta: 0.86 },
+          { t: 14.5, value: 320, omega: 13, zeta: 0.85 },
+          { t: 17.5, value: 62, omega: 14, zeta: 0.86 },
+          { t: 19.0, value: 60, omega: 13, zeta: 0.88 },
+        ]);
+
+        const rRaw = piecewiseSpring(tc, [
+          { t: 0.0, value: 30 },
+          { t: 1.2, value: 30 },
+          { t: 2.0, value: 30 },
+          { t: 3.5, value: 34 },
+          { t: 5.0, value: 18 },
+          { t: 7.5, value: 22 },
+          { t: 10.0, value: 36 },
+          { t: 12.0, value: 16 },
+          { t: 14.5, value: 20 },
+          { t: 17.5, value: 31 },
+          { t: 19.0, value: 30 },
+        ]);
+
+        // Black (#161616) vs White (#FAF9F8) surface inversion
+        const invRaw = piecewiseSpring(
+          tc,
+          [
+            { t: 0.0, value: 1 }, // Black
+            { t: 1.35, value: 0 }, // White (loader)
+            { t: 3.5, value: 1 }, // Black (check)
+            { t: 4.95, value: 0 }, // White (command palette)
+            { t: 7.45, value: 0 }, // White (slider)
+            { t: 9.95, value: 0 }, // White (toggle off)
+            { t: 10.55, value: 1 }, // Black (toggle on)
+            { t: 11.95, value: 0 }, // White (tabs)
+            { t: 14.45, value: 0 }, // White (chart)
+            { t: 17.45, value: 1 }, // Black (toast & return to prompt pill)
+          ],
+          18,
+          0.92,
+        );
+
+        // Camera zoom so each state fills the frame cleanly
+        const camScaleRaw = piecewiseSpring(
+          tc,
+          [
+            { t: 0.0, value: 1.18 },
+            { t: 1.5, value: 1.24 },
+            { t: 3.5, value: 1.32 },
+            { t: 5.0, value: 1.06 },
+            { t: 7.5, value: 1.14 },
+            { t: 10.0, value: 1.22 },
+            { t: 12.0, value: 1.14 },
+            { t: 14.5, value: 1.05 },
+            { t: 17.5, value: 1.18 },
+            { t: 19.0, value: 1.18 },
+          ],
+          9,
+          0.9,
+        );
+
+        // Cursor coordinates
+        const curXRaw = piecewiseSpring(
+          tc,
+          [
+            { t: 0.0, value: 1460 },
+            { t: 0.65, value: 1015, omega: 10, zeta: 0.92 }, // hover prompt pill
+            { t: 3.8, value: 1120, omega: 9, zeta: 0.92 },
+            { t: 5.3, value: 820, omega: 10, zeta: 0.92 }, // click command input
+            { t: 7.8, value: 1080, omega: 10, zeta: 0.92 }, // grab slider thumb
+            { t: 8.8, value: 1235, omega: 11, zeta: 0.88 }, // drag past max
+            { t: 9.25, value: 1150, omega: 13, zeta: 0.85 }, // release back to 100%
+            { t: 10.2, value: 1030, omega: 10, zeta: 0.92 }, // click toggle
+            { t: 12.2, value: 860, omega: 11, zeta: 0.92 }, // click tab 1 ("Iterate")
+            { t: 13.2, value: 1035, omega: 11, zeta: 0.92 }, // click tab 2 ("Ship")
+            { t: 16.0, value: 1145, omega: 9, zeta: 0.92 }, // hover chart peak
+            { t: 17.8, value: 1240, omega: 9, zeta: 0.92 },
+            { t: 18.7, value: 1460, omega: 8.5, zeta: 0.95 }, // return to exact start X
+          ],
+          10,
+          0.92,
+        );
+
+        const curYRaw = piecewiseSpring(
+          tc,
+          [
+            { t: 0.0, value: 740 },
+            { t: 0.65, value: 552, omega: 10, zeta: 0.92 },
+            { t: 3.8, value: 620, omega: 9, zeta: 0.92 },
+            { t: 5.3, value: 495, omega: 10, zeta: 0.92 },
+            { t: 7.8, value: 556, omega: 10, zeta: 0.92 },
+            { t: 8.8, value: 556, omega: 11, zeta: 0.88 },
+            { t: 9.25, value: 556, omega: 13, zeta: 0.85 },
+            { t: 10.2, value: 540, omega: 10, zeta: 0.92 },
+            { t: 12.2, value: 540, omega: 11, zeta: 0.92 },
+            { t: 13.2, value: 540, omega: 11, zeta: 0.92 },
+            { t: 16.0, value: 510, omega: 9, zeta: 0.92 },
+            { t: 17.8, value: 640, omega: 9, zeta: 0.92 },
+            { t: 18.7, value: 740, omega: 8.5, zeta: 0.95 },
+          ],
+          10,
+          0.92,
+        );
+
+        // Smooth loop lock in the final 1.2s so t=20.0s is bit-for-bit t=0.0s
+        const loopBlend = smoothstep(18.8, 20.0, tc);
+        const w = lerp(wRaw, START_STATE.w, loopBlend);
+        const h = lerp(hRaw, START_STATE.h, loopBlend);
+        const r = lerp(rRaw, START_STATE.r, loopBlend);
+        const inv = lerp(invRaw, 1, loopBlend);
+        const camScale = lerp(camScaleRaw, START_STATE.camScale, loopBlend);
+        const curX = lerp(curXRaw, START_STATE.curX, loopBlend);
+        const curY = lerp(curYRaw, START_STATE.curY, loopBlend);
+
+        const shape = document.getElementById("morph-shape");
+        shape.style.width = `${w.toFixed(2)}px`;
+        shape.style.height = `${h.toFixed(2)}px`;
+        shape.style.borderRadius = `${r.toFixed(2)}px`;
+        shape.style.background = inv > 0.5 ? BLACK : WHITE;
+        shape.style.color = inv > 0.5 ? WHITE : BLACK;
+
+        const camera = document.getElementById("camera");
+        camera.style.transform = `translate3d(0px, 0px, 0px) scale(${camScale.toFixed(4)})`;
+
+        // Layer visibility schedules
+        setLayerVisibility(
+          document.getElementById("layer-1"),
+          tc,
+          0.0,
+          1.35,
+          0.01,
+          0.12,
+        );
+        setLayerVisibility(document.getElementById("layer-2"), tc, 1.3, 3.55);
+        setLayerVisibility(document.getElementById("layer-3"), tc, 3.45, 5.05);
+        setLayerVisibility(document.getElementById("layer-4"), tc, 4.95, 7.55);
+        setLayerVisibility(document.getElementById("layer-5"), tc, 7.45, 10.05);
+        setLayerVisibility(document.getElementById("layer-6"), tc, 9.95, 12.05);
+        setLayerVisibility(
+          document.getElementById("layer-7"),
+          tc,
+          11.95,
+          14.55,
+        );
+        setLayerVisibility(
+          document.getElementById("layer-8"),
+          tc,
+          14.45,
+          17.55,
+        );
+        setLayerVisibility(
+          document.getElementById("layer-9"),
+          tc,
+          17.45,
+          19.15,
+        );
+        // Re-enter State 1 cleanly at 19.05s -> 20.0s
+        if (tc >= 19.05) {
+          const reAlpha = smoothstep(19.05, 19.35, tc);
+          const l1 = document.getElementById("layer-1");
+          l1.style.opacity = reAlpha.toFixed(4);
+          l1.style.filter =
+            reAlpha < 0.99
+              ? `blur(${((1 - reAlpha) * 4).toFixed(2)}px)`
+              : "none";
+          l1.style.transform = `scale(${lerp(0.97, 1, reAlpha).toFixed(4)})`;
+        }
+
+        // State 2 spinner & progress bar
+        const spinDeg = (tc - 1.3) * 420;
+        document.getElementById("spinner-svg").style.transform =
+          `rotate(${spinDeg.toFixed(1)}deg)`;
+        const barPct = clamp01((tc - 1.8) / 1.55) * 100;
+        document.getElementById("loader-bar").style.width =
+          `${barPct.toFixed(1)}%`;
+
+        // State 3 checkmark draw
+        const checkP = springStep(tc, 3.65, 15, 0.85);
+        document.getElementById("check-path").style.strokeDashoffset =
+          `${(30 * (1 - checkP)).toFixed(2)}`;
+
+        // State 4 typing & filter
+        const queryText = "ship ai";
+        const charsToShow =
+          tc < 5.5
+            ? 0
+            : Math.min(queryText.length, Math.floor((tc - 5.5) / 0.14));
+        document.getElementById("cmd-typed").textContent = queryText.slice(
+          0,
+          charsToShow,
+        );
+        const caretBlink = Math.sin(tc * Math.PI * 4) > 0 ? 1 : 0.15;
+        document.getElementById("cmd-caret").style.opacity =
+          caretBlink.toFixed(2);
+
+        const isFiltered = tc >= 6.1;
+        document.getElementById("cmd-row-0").style.display = isFiltered
+          ? "none"
+          : "flex";
+        document.getElementById("cmd-row-2").style.display = isFiltered
+          ? "none"
+          : "flex";
+        const row1 = document.getElementById("cmd-row-1");
+        row1.classList.toggle("active", tc >= 5.8);
+
+        // State 5 slider value + stretch past 100%
+        const sliderNorm = piecewiseSpring(tc, [
+          { t: 7.45, value: 0.72 },
+          { t: 8.05, value: 0.92, omega: 12, zeta: 0.9 },
+          { t: 8.8, value: 1.14, omega: 11, zeta: 0.82 }, // dragged past max
+          { t: 9.25, value: 1.0, omega: 15, zeta: 0.84 }, // settles at 100%
+        ]);
+        const clampedBar = clamp01(sliderNorm) * 100;
+        document.getElementById("slider-fill").style.width =
+          `${clampedBar.toFixed(1)}%`;
+        document.getElementById("slider-thumb").style.left =
+          `${clampedBar.toFixed(1)}%`;
+        document.getElementById("slider-val").textContent =
+          `${Math.round(sliderNorm * 100)}%`;
+
+        // State 6 toggle with asymmetric leading/trailing springs
+        const toggleLead = springStep(tc, 10.45, 16, 0.82);
+        const toggleTrail = springStep(tc, 10.56, 12, 0.9);
+        const leftPos = lerp(4, 40, toggleTrail);
+        const rightPos = lerp(44, 80, toggleLead);
+        const knobWidth = Math.max(36, rightPos - leftPos);
+        const knob = document.getElementById("liquid-knob");
+        knob.style.left = `${leftPos.toFixed(1)}px`;
+        knob.style.width = `${knobWidth.toFixed(1)}px`;
+        knob.style.background = inv > 0.5 ? WHITE : BLACK;
+        document.getElementById("toggle-well").style.background =
+          inv > 0.5 ? "rgba(250, 249, 248, 0.22)" : "rgba(22, 22, 22, 0.14)";
+        document.getElementById("toggle-text").textContent =
+          toggleLead > 0.5 ? "Guardrails Active" : "Auto-Refine";
+
+        // State 7 liquid tab indicator (leading & trailing edge springs)
+        // 3 tabs inside 454px inner width -> ~151.3px each
+        const tabTargets = [
+          { start: 0, end: 151.3 },
+          { start: 151.3, end: 302.6 },
+          { start: 302.6, end: 454.0 },
+        ];
+        const tabSwitch1 = springStep(tc, 12.45, 15, 0.84); // -> tab 1
+        const tabSwitch2 = springStep(tc, 13.45, 15, 0.84); // -> tab 2
+
+        // Leading edge moves slightly ahead on forward switches
+        const leadStart =
+          tabTargets[0].start +
+          (tabTargets[1].start - tabTargets[0].start) *
+            clamp01(tabSwitch1 * 1.15) +
+          (tabTargets[2].start - tabTargets[1].start) *
+            clamp01(tabSwitch2 * 1.15);
+        const leadEnd =
+          tabTargets[0].end +
+          (tabTargets[1].end - tabTargets[0].end) * clamp01(tabSwitch1 * 1.15) +
+          (tabTargets[2].end - tabTargets[1].end) * clamp01(tabSwitch2 * 1.15);
+
+        const trailStart =
+          tabTargets[0].start +
+          (tabTargets[1].start - tabTargets[0].start) *
+            clamp01(tabSwitch1 * 0.88) +
+          (tabTargets[2].start - tabTargets[1].start) *
+            clamp01(tabSwitch2 * 0.88);
+        const trailEnd =
+          tabTargets[0].end +
+          (tabTargets[1].end - tabTargets[0].end) * clamp01(tabSwitch1 * 0.88) +
+          (tabTargets[2].end - tabTargets[1].end) * clamp01(tabSwitch2 * 0.88);
+
+        const indLeft = Math.min(leadStart, trailStart);
+        const indRight = Math.max(leadEnd, trailEnd);
+        const ind = document.getElementById("tab-indicator");
+        ind.style.left = `${indLeft.toFixed(1)}px`;
+        ind.style.width = `${Math.max(24, indRight - indLeft).toFixed(1)}px`;
+
+        const activeTabIdx = tc < 12.45 ? 0 : tc < 13.45 ? 1 : 2;
+        [0, 1, 2].forEach((idx) => {
+          document.getElementById(`tab-${idx}`).style.color =
+            idx === activeTabIdx ? WHITE : BLACK;
+        });
+
+        // State 8 chart stroke draw + tooltip hover
+        const drawP = springStep(tc, 14.8, 7.5, 0.92);
+        document.getElementById("chart-line").style.strokeDashoffset =
+          `${(620 * (1 - drawP)).toFixed(1)}`;
+        const tipP = springStep(tc, 16.25, 14, 0.85);
+        document.getElementById("chart-node").style.opacity = tipP.toFixed(2);
+        const tipEl = document.getElementById("chart-tooltip");
+        tipEl.style.opacity = tipP.toFixed(2);
+        tipEl.style.transform = `translate(-50%, ${lerp(-105, -135, tipP).toFixed(1)}%) scale(${lerp(0.94, 1, tipP).toFixed(3)})`;
+
+        // Cursor & click ripples at key beats
+        const cursorEl = document.getElementById("cursor");
+        const clickTimes = [0.95, 5.45, 6.95, 10.45, 12.45, 13.45];
+        let clickScaleDown = 0;
+        let maxRipple = 0;
+
+        for (const ct of clickTimes) {
+          const d = tc - ct;
+          if (d >= -0.06 && d <= 0.14) {
+            const press = 1 - Math.abs(d - 0.04) / 0.1;
+            clickScaleDown = Math.max(clickScaleDown, clamp01(press));
+          }
+          if (d > 0 && d < 0.45) {
+            maxRipple = Math.max(maxRipple, d / 0.45);
+          }
+        }
+
+        const curScale = 1 - clickScaleDown * 0.14;
+        cursorEl.style.left = `${curX.toFixed(2)}px`;
+        cursorEl.style.top = `${curY.toFixed(2)}px`;
+        cursorEl.style.transform = `translate(-4px, -2px) scale(${curScale.toFixed(3)})`;
+
+        const ringEl = document.getElementById("click-ring");
+        ringEl.style.left = `${curX.toFixed(2)}px`;
+        ringEl.style.top = `${curY.toFixed(2)}px`;
+        if (maxRipple > 0) {
+          ringEl.style.opacity = ((1 - maxRipple) * 0.55).toFixed(2);
+          ringEl.style.transform = `translate(-50%, -50%) scale(${(0.3 + maxRipple * 1.4).toFixed(2)})`;
+        } else {
+          ringEl.style.opacity = "0";
+        }
+      }
+
+      window.seek = seek;
+      seek(0);
+    </script>
+  </body>
+</html>
