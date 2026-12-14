@@ -1,12 +1,29 @@
+import hawkImage from "../assets/hawk/hawk.png";
+import stockSphereImage from "../assets/stocksphere/stocksphere.png";
+import atqasImage from "../assets/ATQAS/ATQAS.png";
+import allcdsImage from "../assets/allcds/Untitled Design(5).png";
+
+const allcds = {
+  id: "allcds",
+  title: "ALLCDS",
+  period: "2025",
+  category: "Blood cell image review",
+  summary: "Review individual blood cell predictions, trace each score to its source image, and compare samples across visits.",
+  image: allcdsImage,
+  link: "#project-allcds",
+  buttonUrl: "https://github.com/musfirofficial/ALLCDS",
+};
+
 // Featured Projects (shown on Home page)
 export const projects = [
   {
     id: "stocksphere",
     title: "StockSphere",
-    period: "2024",
+    workSummary: "An inventory platform that brings purchasing, warehouse operations, and stock tracking together.",
+    period: "2025",
     summary:
       "StockSphere is a modern, transaction-backed inventory, procurement, and warehouse operations management platform designed to eliminate operational blind spots, automate replenishment workflows, prevent stockouts, and enforce strict role-based audit governance. Built with Next.js 16 (React 19) and FastAPI (Python 3.11+) with asynchronous SQLAlchemy 2.0, StockSphere delivers high-density enterprise data visibility, batch lot tracking, multi-tier supplier sourcing, and chart-free decision-ready reporting.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&h=1200&q=80",
+    image: stockSphereImage,
     link: "https://github.com/musfirofficial/StockSphere",
     buttonType: "repository",
     buttonUrl: "https://github.com/musfirofficial/StockSphere",
@@ -14,20 +31,16 @@ export const projects = [
     websiteUrl: "https://github.com/musfirofficial/StockSphere",
     githubUrl: "https://github.com/musfirofficial/StockSphere",
     colorScheme: "emerald",
-    stats: {
-      metric1: { label: "Active SKUs", value: "14,200+" },
-      metric2: { label: "Sync Latency", value: "< 45ms" },
-      metric3: { label: "Replenish Accuracy", value: "99.4%" },
-    },
     mockupType: "stocksphere",
   },
   {
     id: "atqas",
     title: "ATQAS",
-    period: "2024",
+    workSummary: "An AI tool that answers questions about textbooks and cites the passages it used.",
+    period: "2026",
     summary:
       "Automated Textbook Question Answering System. An end-to-end AI platform employing Retrieval-Augmented Generation (RAG), vector similarity indexing, and multi-modal semantic document parsing to answer complex academic curricula queries with citations.",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&h=1200&q=80",
+    image: atqasImage,
     link: "https://github.com/musfirofficial/ATQAS",
     buttonType: "repository",
     buttonUrl: "https://github.com/musfirofficial/ATQAS",
@@ -45,10 +58,11 @@ export const projects = [
   {
     id: "hawk",
     title: "Hawk",
-    period: "2024",
+    workSummary: "An offline-first personal finance app for tracking spending and debt, and budgeting with envelopes.",
+    period: "2026",
     summary:
-      "Offline-first personal financial ledger, debt tracker, and envelope budgeting system engineered with zero-latency local-first persistence, multi-currency support, cryptographic data backup, and intuitive cash flow forecasting.",
-    image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1600&h=1200&q=80",
+      "An offline personal finance app that connects account balances, loans, repayments, and monthly budgets in a local ledger.",
+    image: hawkImage,
     link: "https://github.com/musfirofficial/Hawk",
     buttonType: "repository",
     buttonUrl: "https://github.com/musfirofficial/Hawk",
@@ -56,34 +70,9 @@ export const projects = [
     websiteUrl: "https://github.com/musfirofficial/Hawk",
     githubUrl: "https://github.com/musfirofficial/Hawk",
     colorScheme: "amber",
-    stats: {
-      metric1: { label: "Offline Persistence", value: "100%" },
-      metric2: { label: "Input Latency", value: "0ms" },
-      metric3: { label: "Client Encryption", value: "AES-256" },
-    },
     mockupType: "hawk",
   },
-  {
-    id: "dheeniyyah",
-    title: "Dheeniyyah Madhrasa Portal",
-    period: "2023 – 2024",
-    summary:
-      "Comprehensive institutional management and student academic system designed for Dheeniyyah Madhrasa, streamlining student lifecycle data, daily biometric/manual attendance, terminal exam grading, and parent communications.",
-    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1600&h=1200&q=80",
-    link: "https://github.com/musfirofficial",
-    buttonType: "website",
-    buttonUrl: "https://github.com/musfirofficial",
-    badge: "Institutional Portal",
-    websiteUrl: "https://github.com/musfirofficial",
-    githubUrl: "https://github.com/musfirofficial",
-    colorScheme: "slate",
-    stats: {
-      metric1: { label: "Active Students", value: "600+" },
-      metric2: { label: "Grading Automation", value: "Automated" },
-      metric3: { label: "Uptime", value: "99.9%" },
-    },
-    mockupType: "madhrasa",
-  },
+  allcds,
 ];
 
 // Complete Archive of All Projects (shown on the "See all" Projects Page)
@@ -93,38 +82,30 @@ export const allProjects = [
     id: "stocksphere",
     title: "StockSphere",
     category: "IMS & SCM Platform",
-    period: "2024",
+    period: "2025",
     summary: "Modern transaction-backed inventory, procurement, and warehouse operations management platform.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&h=1200&q=80",
-    link: "https://github.com/musfirofficial/StockSphere",
+    image: stockSphereImage,
+    link: "#project-stocksphere",
   },
   {
     id: "atqas",
     title: "ATQAS AI",
     category: "RAG & NLP Engine",
-    period: "2024",
+    period: "2026",
     summary: "Automated textbook question answering system with vector retrieval and semantic citation.",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&h=1200&q=80",
-    link: "https://github.com/musfirofficial/ATQAS",
+    image: atqasImage,
+    link: "#project-atqas",
   },
   {
     id: "hawk",
     title: "Hawk Finance",
     category: "Offline Ledger & Cashflow",
-    period: "2024",
+    period: "2026",
     summary: "Offline-first personal financial ledger, debt tracker, and envelope budgeting system.",
-    image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1600&h=1200&q=80",
-    link: "https://github.com/musfirofficial/Hawk",
+    image: hawkImage,
+    link: "#project-hawk",
   },
-  {
-    id: "dheeniyyah",
-    title: "Madhrasa Portal",
-    category: "Institutional Management",
-    period: "2024",
-    summary: "Institutional management system handling student lifecycles, attendance, and exam grading.",
-    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1600&h=1200&q=80",
-    link: "https://github.com/musfirofficial",
-  },
+  allcds,
   {
     id: "apexpos",
     title: "ApexPOS",

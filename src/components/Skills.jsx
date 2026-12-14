@@ -8,7 +8,7 @@ export default function Skills() {
         {skillCategories.map((item, idx) => (
           <div
             key={idx}
-            className="py-5 sm:py-7 lg:py-8 flex flex-col sm:grid sm:grid-cols-12 gap-1.5 sm:gap-8 items-start sm:items-baseline text-[18px] min-[400px]:text-[20px] sm:text-2xl md:text-[26px] lg:text-3xl leading-relaxed"
+            className="py-5 sm:py-7 lg:py-8 flex flex-col sm:grid sm:grid-cols-12 gap-1.5 sm:gap-8 items-start sm:items-baseline primary-copy leading-relaxed"
           >
             {/* Left Column: Category */}
             <div className="sm:col-span-5 font-normal text-neutral-900 tracking-tight">

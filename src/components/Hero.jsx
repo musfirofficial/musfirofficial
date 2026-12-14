@@ -23,21 +23,26 @@ export default function Hero({ onOpenReadMore }) {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-between pt-8 sm:pt-12 lg:pt-14 pb-8 sm:pb-12">
+    <section className="relative min-h-svh flex flex-col justify-between pt-8 sm:pt-12 lg:pt-14 pb-8 sm:pb-12">
       {/* TOP: Main Headline + Read More & Time */}
       <div className="w-full">
         {/* Full width headline without max-w constraints */}
-        <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[76px]  text-neutral-900 leading-[1.12] sm:leading-[1.1] tracking-[-0.025em] w-full">
-          I’m Musfir, an AI-driven software engineer and freelancer, currently a
-          BIT undergraduate at UCSC. Passionate about building smart, practical
-          systems that solve real problems based in Sri Lanka.
+        <h1 className="hero-heading">
+          <span>
+            I’m Musfir Thahir, an AI-driven software engineer and freelancer
+            from Sri Lanka, currently a BIT undergraduate at UCSC.
+          </span>{" "}
+          <span>
+            Passionate about building smart, practical systems that solve real
+            problems.
+          </span>
         </h1>
 
         {/* Next Line: Read More link and Time indicator residing together */}
-        <div className="mt-6 sm:mt-8 flex items-center justify-between gap-4">
+        <div className="hero-actions mt-6 sm:mt-8 flex items-center justify-between gap-4">
           <button
             onClick={onOpenReadMore}
-            className="group inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-900 transition-colors text-2xl sm:text-3xl font-sans font-semibold cursor-pointer"
+            className="group inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-900 transition-colors primary-copy font-sans font-semibold cursor-pointer"
           >
             <span>Read More</span>
             <span className="transform group-hover:translate-x-1.5 transition-transform inline-block">

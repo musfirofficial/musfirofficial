@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import ContactLine from "./ContactLine.jsx";
 import Footer from "./Footer.jsx";
-import { allProjects } from "../data/projects.js";
+import { projects } from "../data/projects.js";
 
 export default function ProjectsPage({ onBack }) {
   useEffect(() => {
@@ -39,27 +39,29 @@ export default function ProjectsPage({ onBack }) {
 
         {/* Main Big Statement: exact same style, font (Crimson Pro), size, leading and full width as Hero */}
         <div className="my-8 sm:my-14 w-full">
-          <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[76px] text-neutral-900 leading-[1.12] sm:leading-[1.1] tracking-[-0.025em] w-full">
-            A curated archive of intelligent systems, enterprise architectures, RAG AI platforms, and high-performance digital tools.
+          <h1 className="page-heading">
+            A curated archive of intelligent systems, enterprise architectures,
+            RAG AI platforms, and high-performance digital tools.
           </h1>
         </div>
 
         {/* Big Summary Paragraph: full width and matching skills/project summary size */}
-        <div className="w-full text-[18px] min-[400px]:text-[20px] sm:text-2xl md:text-[26px] lg:text-3xl text-neutral-700 leading-relaxed font-normal mb-12 sm:mb-20">
+        <div className="w-full primary-copy text-neutral-700 leading-relaxed font-normal mb-12 sm:mb-20">
           <p>
-            From transaction-backed inventory engines and AI textbook retrieval to offline financial ledgers and academic portals—each project is engineered with an emphasis on performance, data integrity, and clean UX.
+            From transaction-backed inventory engines and AI textbook retrieval
+            to offline financial ledgers and blood cell image review—each project is
+            engineered with an emphasis on performance, data integrity, and
+            clean UX.
           </p>
         </div>
 
         {/* 2-Column Image Grid matching uploaded reference image */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 md:gap-8 w-full mb-16 sm:mb-24">
-          {allProjects.map((project) => (
+          {projects.map((project) => (
             <a
               key={project.id}
-              href={project.link || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative block aspect-[4/3] sm:aspect-[16/11] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#e8e5df] border border-neutral-200/80 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer"
+              href={`#project-${project.id}`}
+              className="group relative block aspect-[8/5] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#e8e5df] border border-neutral-200/80 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer"
             >
               {/* Project Image with Subtle Zoom on Hover */}
               <img
@@ -87,16 +89,8 @@ export default function ProjectsPage({ onBack }) {
           ))}
         </div>
 
-        {/* Contact Line */}
-        <div className="w-full mb-12 sm:mb-16">
-          <ContactLine />
-        </div>
-
-        {/* 30vh White Dead Space before footer */}
-        <div className="h-[20vh] sm:h-[30vh] w-full" aria-hidden="true" />
-
-        {/* Footer */}
         <Footer />
+        <ContactLine className="mb-8 sm:mb-12" />
       </main>
     </div>
   );

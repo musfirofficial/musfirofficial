@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Hero from "./components/Hero.jsx";
 import Skills from "./components/Skills.jsx";
 import Works from "./components/Works.jsx";
+import BlogSection from "./components/BlogSection.jsx";
 import EmailSection from "./components/EmailSection.jsx";
 import Footer from "./components/Footer.jsx";
 import FloatingNav from "./components/FloatingNav.jsx";
@@ -41,6 +42,22 @@ export default function App() {
     window.addEventListener("hashchange", handleHash);
     return () => window.removeEventListener("hashchange", handleHash);
   }, []);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("has-appeared");
+        observer.unobserve(entry.target);
+      }
+    });
+    document
+      .querySelectorAll("[data-appear]")
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [currentPage]);
 
   const navigateTo = (page) => {
     setCurrentPage(page);
@@ -84,18 +101,12 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#faf9f8] text-[#161616] flex flex-col font-sans selection:bg-neutral-900 selection:text-white">
       {/* Centered Main Container matching reference layout padding and width */}
-      <main className="w-full mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex-1 flex flex-col">
+      <main className="w-full mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex-1 flex flex-col gap-[clamp(4rem,20svh,14rem)] lg:gap-[30vh]">
         {/* Hero Section */}
         <Hero onOpenReadMore={() => navigateTo("about")} />
 
-        {/* 30vh White Dead Space after Hero contacts */}
-        <div className="h-[30vh] w-full" aria-hidden="true" />
-
         {/* Skills Section (2 columns, border rows, matching reference image) */}
         <Skills />
-
-        {/* 30vh White Dead Space after Skills */}
-        <div className="h-[30vh] w-full" aria-hidden="true" />
 
         {/* Works Section */}
         <Works
@@ -103,17 +114,12 @@ export default function App() {
           onSeeAll={() => navigateTo("projects")}
         />
 
-        {/* 30vh White Dead Space after Works */}
-        <div className="h-[30vh] w-full" aria-hidden="true" />
+        {/* <BlogSection /> */}
 
         {/* Email Copy Section */}
         <EmailSection />
 
-        {/* 30vh White Dead Space after Email Section */}
-        <div className="h-[30vh] w-full" aria-hidden="true" />
-
-        {/* Footer (Back to Top & Copyright matching uploaded image) */}
-        <Footer />
+        <Footer copyrightOnly />
       </main>
 
       {/* Floating 2-button Nav (visible > 150vh) & Popup Menu */}

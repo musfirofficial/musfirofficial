@@ -1,5 +1,7 @@
 import React, { useEffect } from "react";
-import { Download } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import portrait from "../assets/musfir-portrait.webp";
+import { emailLink } from "../data/contact.js";
 import ContactLine from "./ContactLine.jsx";
 import Footer from "./Footer.jsx";
 
@@ -11,11 +13,10 @@ export default function AboutPage({ onBack }) {
   return (
     <div className="min-h-screen bg-[#faf9f8] text-[#161616] flex flex-col font-sans selection:bg-neutral-900 selection:text-white animate-fadeIn">
       <main className="w-full mx-auto px-5 sm:px-8 md:px-12 lg:px-16 flex-1 flex flex-col pt-8 sm:pt-12">
-        {/* Top Header Row: '← Back to Works' and name matching Contact size (text-lg sm:text-3xl font-bold) */}
         <div className="flex items-center justify-between pb-8 sm:pb-12 font-sans">
           <button
             onClick={onBack}
-            className="group inline-flex items-center gap-2 font-bold text-neutral-950 text-lg sm:text-3xl tracking-tight hover:text-neutral-500 transition-colors cursor-pointer"
+            className="group inline-flex items-center gap-2 font-normal text-neutral-950 text-lg sm:text-3xl tracking-tight hover:text-neutral-500 transition-colors cursor-pointer"
           >
             <span className="transform group-hover:-translate-x-1.5 transition-transform inline-block font-normal">
               ←
@@ -23,102 +24,75 @@ export default function AboutPage({ onBack }) {
             <span>Back to Works</span>
           </button>
 
-          <span className="font-bold text-neutral-950 text-lg sm:text-3xl tracking-tight">
+          <span className="font-normal text-neutral-950 text-lg sm:text-3xl tracking-tight">
             Musfir Thahir
           </span>
         </div>
 
-        {/* Section Label: About Me (increased size) */}
         <div className="pt-4 sm:pt-6">
-          <span className="text-xl sm:text-3xl font-sans font-semibold text-neutral-950 tracking-tight">
+          <span className="text-xl sm:text-3xl font-sans font-normal text-neutral-950 tracking-tight">
             About Me
           </span>
           <div className="w-full border-t border-neutral-300/80 mt-3 sm:mt-5" />
         </div>
 
-        {/* Main Big Statement: exact same style, font (Crimson Pro), size, leading and full width as Hero */}
         <div className="my-8 sm:my-14 w-full">
-          <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl lg:text-[68px] xl:text-[76px] text-neutral-900 leading-[1.12] sm:leading-[1.1] tracking-[-0.025em] w-full">
-            I am a software engineer, tutor, and freelancer specializing in
-            intelligent systems, currently in my final year of BIT at the
-            University of Colombo.
+          <h1 className="page-heading">
+            I’m Musfir. I got my start fixing computers in Batticaloa, Sri Lanka.
+            Today I split my time between studying, working with clients, and teaching ICT.
           </h1>
         </div>
 
-        {/* Detailed Story Paragraphs: Full width and matching skills/project summary size */}
-        <div className="space-y-6 sm:space-y-10 w-full text-[18px] min-[400px]:text-[20px] sm:text-2xl md:text-[26px] lg:text-3xl text-neutral-700 leading-relaxed font-normal">
+        <div className="w-full space-y-5 primary-copy leading-relaxed text-neutral-700 sm:space-y-7">
           <p>
-            I began my Bachelor of Information Technology (BIT) at the{" "}
-            <strong className="text-neutral-950 font-semibold">
+            In 2022, I completed FIT at the{" "}
+            <a
+              href="https://ucsc.cmb.ac.lk/"
+              className="text-neutral-600 no-underline transition-colors hover:text-neutral-900"
+            >
               University of Colombo School of Computing (UCSC)
-            </strong>{" "}
-            in 2024 and am currently pursuing my final year. Born and based in
-            Batticaloa, Sri Lanka, I focus on building practical, high-impact
-            systems that solve tangible problems.
+            </a>
+            . That same year, I worked as a computer technician in my local area.
+            Before I could fix a problem, I had to listen to someone describe
+            what had gone wrong, often in their own words. That habit has stayed with me.
           </p>
-
           <p>
-            As an active freelance software engineer, I design and build
-            production-grade architectures—including{" "}
-            <strong className="text-neutral-950 font-semibold">
-              Inventory Management Systems (IMS)
-            </strong>
-            ,{" "}
-            <strong className="text-neutral-950 font-semibold">
-              SaaS products
-            </strong>
-            ,{" "}
-            <strong className="text-neutral-950 font-semibold">
-              Point of Sale (POS) software
-            </strong>
-            , and customized enterprise web applications.
+            I started my Bachelor of Information Technology (BIT) in 2023.
+            Alongside my studies, I’ve spent the past two years building student
+            management systems, point-of-sale (POS) software, mobile apps,
+            websites, and Internet of Things (IoT) systems for clients. Some of
+            my work has focused on UI/UX and graphic design. Across those
+            projects, I’ve learned to ask clients how people will use what we’re
+            making and keep them involved as the work takes shape.
           </p>
-
           <p>
-            I am deeply dedicated to Artificial Intelligence and its related
-            stacks: specializing in Retrieval-Augmented Generation (RAG), vector
-            indexing, semantic search, and agentic integrations with Python,
-            FastAPI, React, and modern databases.
-          </p>
-
-          <p>
-            In addition to software engineering, I am a passionate tutor and
-            educator, teaching computer science fundamentals, coding paradigms,
-            and modern software development to aspiring builders.
+            For the past two years, I’ve also taught GCE O/L ICT, both locally
+            and online. Teaching has made me more patient. When an explanation
+            doesn’t land, I try a different example and give the student time to
+            work through it. I bring that same care to conversations with clients.
           </p>
         </div>
 
-        {/* Button to Download CV */}
         <div className="mt-10 sm:mt-14 mb-14 sm:mb-20">
           <a
-            href="/resume.pdf"
-            download="Musfir_Thahir_CV.pdf"
-            className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-base sm:text-lg font-sans font-medium transition-all shadow-md hover:shadow-xl cursor-pointer active:scale-95"
+            href={emailLink}
+            className="contact-action"
           >
-            <Download className="w-5 h-5 stroke-[2]" />
-            <span>Download CV</span>
+            <span>Email me</span>
+            <ArrowUpRight className="w-5 h-5 stroke-[2]" />
           </a>
         </div>
 
-        {/* Bottom Image Placeholder (Full Width, No Mac border as requested) */}
         <div className="w-full aspect-[16/9] sm:aspect-[21/9] bg-[#f0ede6] rounded-2xl md:rounded-3xl border border-neutral-300/80 overflow-hidden shadow-sm relative group mb-14 sm:mb-20">
           <img
-            src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1800&h=800&q=80"
-            alt="Studio and engineering workspace"
-            className="w-full h-full object-cover object-center group-hover:scale-[1.015] transition-transform duration-500 ease-out"
+            src={portrait}
+            alt="Portrait of Musfir Thahir"
+            className="w-full h-full object-cover object-[center_30%]"
           />
         </div>
 
-        {/* Contact Line */}
-        <div className="w-full mb-12 sm:mb-16">
-          <ContactLine />
-        </div>
-
-        {/* 30vh White Dead Space before footer */}
-        <div className="h-[20vh] sm:h-[30vh] w-full" aria-hidden="true" />
-
-        {/* Footer */}
         <Footer />
+        <ContactLine className="mb-8 sm:mb-12" />
       </main>
     </div>
   );
